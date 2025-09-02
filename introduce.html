@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Introduce - Portfolio</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <nav class="nav">
+    <a href="index.html">Home</a>
+    <span> | </span>
+    <a href="introduce.html" aria-current="page">Introduce</a>
+    <span> | </span>
+    <a href="projects.html">Projects</a>
+    <span> | </span>
+    <a href="skills.html">Skills</a>
+    <button id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Toggle dark mode">🌙</button>
+  </nav>
+
+  <main style="max-width:900px;margin:1.25rem auto;">
+    <section class="card">
+      <h2>Introduce a person</h2>
+      <p>Fill the boxes below to create a simple public profile (saved locally in your browser).</p>
+
+      <form id="introduceForm">
+        <label for="name">Name</label>
+        <input id="name" name="name" type="text" placeholder="Full name" required>
+
+        <label for="email">Email address</label>
+        <input id="email" name="email" type="email" placeholder="you@example.com" required>
+
+        <label for="occupation">Occupation</label>
+        <input id="occupation" name="occupation" type="text" placeholder="e.g. Frontend Engineer">
+
+        <label for="phone">Phone number</label>
+        <input id="phone" name="phone" type="tel" placeholder="+1 555-555-5555">
+
+        <label for="experience">Years of experience</label>
+        <input id="experience" name="experience" type="number" min="0" placeholder="e.g. 5">
+
+        <label>Projects</label>
+        <div id="projects" class="projects-grid"></div>
+        <div class="form-actions" style="margin-top:0.5rem">
+          <button id="addProjectBtn" type="button">Add project</button>
+        </div>
+
+        <label for="skills" style="margin-top:0.75rem;display:block">Skills</label>
+        <select id="skills" name="skills" multiple size="8">
+          <option>HTML</option>
+          <option>CSS</option>
+          <option>JavaScript</option>
+          <option>TypeScript</option>
+          <option>React</option>
+          <option>Vue</option>
+          <option>Node.js</option>
+          <option>Accessibility</option>
+          <option>Responsive Design</option>
+          <option>Deployment</option>
+          <option>Testing</option>
+          <option>Design</option>
+        </select>
+        <div style="margin-top:0.5rem;display:flex;gap:0.5rem;align-items:center">
+          <input id="newSkillInput" placeholder="Add custom skill" style="flex:1;padding:0.5rem;border-radius:6px;border:1px solid #e0e0e0">
+          <button id="addSkillLocal" type="button">Add skill</button>
+        </div>
+
+        <div class="form-actions" style="margin-top:1rem">
+          <button type="submit">Save profile</button>
+          <button id="resetBtn" type="button">Reset</button>
+        </div>
+      </form>
+
+      <div id="preview" class="preview hidden">
+        <h3>Profile preview</h3>
+        <p><strong>Name:</strong> <span id="pName"></span></p>
+        <p><strong>Email:</strong> <span id="pEmail"></span></p>
+        <p><strong>Occupation:</strong> <span id="pOccupation"></span></p>
+        <p><strong>Phone:</strong> <span id="pPhone"></span></p>
+        <p><strong>Years:</strong> <span id="pExperience"></span></p>
+        <p><strong>Skills:</strong> <span id="pSkills"></span></p>
+        <div>
+          <h4>Projects</h4>
+          <ul id="pProjects"></ul>
+        </div>
+      </div>
+
+    </section>
+  </main>
+
+  <script>
+    // Simple introduce form handling (localStorage)
+    (function(){
+      const form = document.getElementById('introduceForm');
+      const projectsEl = document.getElementById('projects');
+      const addProjectBtn = document.getElementById('addProjectBtn');
+      const preview = document.getElementById('preview');
+
+      function createProjectCard(data){
+        const d = document.createElement('div'); d.className='project-card';
+        d.innerHTML = `\n          <div class="project-actions"><button class="remove">✖</button></div>\n          <input class="project-title" placeholder="Project title" value="${(data&&data.title)||''}">\n          <textarea class="project-desc" placeholder="Short description">${(data&&data.desc)||''}</textarea>\n        `;
+        d.querySelector('.remove').addEventListener('click', ()=> d.remove());
+        return d;
+      }
+
+      addProjectBtn.addEventListener('click', ()=> projectsEl.appendChild(createProjectCard({}))); 
+
+      function load(){
+        try{
+          const raw = localStorage.getItem('introduce_profile');
+          if(!raw) return;
+          const p = JSON.parse(raw);
+          document.getElementById('name').value = p.name||'';
+          document.getElementById('email').value = p.email||'';
+          document.getElementById('occupation').value = p.occupation||'';
+          document.getElementById('phone').value = p.phone||'';
+          document.getElementById('experience').value = p.experience||'';
+          // projects
+          projectsEl.innerHTML = '';
+          (p.projects||[]).forEach(proj=> projectsEl.appendChild(createProjectCard(proj)));
+          // skills
+          const sel = document.getElementById('skills');
+          if(p.skills && Array.isArray(p.skills)){
+            // ensure options exist and mark selected
+            p.skills.forEach(s => {
+              if (!Array.from(sel.options).some(o=>o.value.toLowerCase()===s.toLowerCase())){
+                const opt = document.createElement('option'); opt.value = s; opt.textContent = s; sel.appendChild(opt);
+              }
+            });
+            sortSelectOptions(sel);
+            Array.from(sel.options).forEach(o=> o.selected = p.skills.some(s=>s.toLowerCase()===o.value.toLowerCase()));
+          }
+          renderPreview(p);
+        }catch(e){console.error(e)}
+      }
+
+      function sortSelectOptions(sel){
+        if(!sel) return;
+        const opts = Array.from(sel.options).map(o=>({value:o.value,text:o.text,selected:o.selected}));
+        opts.sort((a,b)=> a.text.toLowerCase().localeCompare(b.text.toLowerCase()));
+        sel.innerHTML='';
+        opts.forEach(o=>{ const opt = document.createElement('option'); opt.value=o.value; opt.textContent=o.text; if(o.selected) opt.selected=true; sel.appendChild(opt); });
+      }
+
+      // add local skill input handling
+      const addSkillLocal = document.getElementById('addSkillLocal');
+      const newSkillInput = document.getElementById('newSkillInput');
+      if(addSkillLocal && newSkillInput){
+        addSkillLocal.addEventListener('click', ()=>{
+          const v = (newSkillInput.value||'').trim(); if(!v) return;
+          const sel = document.getElementById('skills');
+          // dedupe case-insensitive
+          if (!Array.from(sel.options).some(o=>o.value.toLowerCase()===v.toLowerCase())){
+            const opt = document.createElement('option'); opt.value=v; opt.textContent=v; opt.selected=true; sel.appendChild(opt);
+          }
+          sortSelectOptions(sel);
+          newSkillInput.value='';
+          // add to global profile_data if available
+          if (window.addSkillGlobal) {
+            try { window.addSkillGlobal(v); } catch(e){/*ignore*/}
+          }
+        });
+      }
+
+      function renderPreview(p){
+        if(!p) return;
+        preview.classList.remove('hidden');
+        document.getElementById('pName').textContent = p.name||'';
+        document.getElementById('pEmail').textContent = p.email||'';
+        document.getElementById('pOccupation').textContent = p.occupation||'';
+        document.getElementById('pPhone').textContent = p.phone||'';
+        document.getElementById('pExperience').textContent = p.experience||'';
+        document.getElementById('pSkills').textContent = (p.skills||[]).join(', ');
+        const ul = document.getElementById('pProjects'); ul.innerHTML='';
+        (p.projects||[]).forEach(pr=>{ const li=document.createElement('li'); li.textContent = (pr.title?pr.title+': ':'') + (pr.desc||''); ul.appendChild(li); });
+      }
+
+      form.addEventListener('submit', function(e){
+        e.preventDefault();
+        const p = {
+          name: document.getElementById('name').value.trim(),
+          email: document.getElementById('email').value.trim(),
+          occupation: document.getElementById('occupation').value.trim(),
+          phone: document.getElementById('phone').value.trim(),
+          experience: document.getElementById('experience').value.trim(),
+          projects: [],
+          skills: Array.from(document.getElementById('skills').selectedOptions||[]).map(o=>o.value)
+        };
+        document.querySelectorAll('.project-card').forEach(pc=>{
+          const title = (pc.querySelector('.project-title') && pc.querySelector('.project-title').value) || '';
+          const desc = (pc.querySelector('.project-desc') && pc.querySelector('.project-desc').value) || '';
+          if(title || desc) p.projects.push({title:title.trim(), desc:desc.trim()});
+        });
+        try{ localStorage.setItem('introduce_profile', JSON.stringify(p)); renderPreview(p); alert('Profile saved locally.'); }catch(e){alert('Could not save');}
+      });
+
+      document.getElementById('resetBtn').addEventListener('click', ()=>{
+        localStorage.removeItem('introduce_profile');
+        form.reset(); projectsEl.innerHTML=''; preview.classList.add('hidden');
+      });
+
+      // initial load
+      load();
+
+    })();
+  </script>
+</body>
+</html>

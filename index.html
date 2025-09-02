@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My First Website</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="nav">
+        <a href="index.html">Home</a>
+        <span> | </span>
+        <a href="introduce.html">Introduce</a>
+        <span> | </span>
+        <a href="projects.html">Projects</a>
+        <span> | </span>
+        <a href="skills.html">Skills</a>
+        <button id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Toggle dark mode">🌙</button>
+    </nav>
+
+    <main>
+        <section class="card hero">
+            <div class="profile-preview" id="profilePreview">
+                <h1 id="heroName">Your name will appear here</h1>
+                <p id="heroLead" class="lead">Occupation, years of experience and projects summary will appear here.</p>
+            </div>
+
+            <form id="profileForm" class="profile-form">
+                <h3>Edit profile</h3>
+                <label for="profileName">Name</label>
+                <input id="profileName" type="text" placeholder="Your name">
+
+                <label for="profileOccupation">Occupation</label>
+                <input id="profileOccupation" type="text" placeholder="e.g. Frontend Engineer">
+
+                <label for="profileExperience">Years of experience</label>
+                <input id="profileExperience" type="number" min="0" placeholder="Number of years">
+
+                <label for="profileProjectsCount">Number of projects worked</label>
+                <input id="profileProjectsCount" type="number" min="0" placeholder="e.g. 12">
+
+                <!-- Projects and Skills removed from the homepage editor per request -->
+
+                <div class="form-actions">
+                    <button id="saveProfile" type="button">Save profile</button>
+                    <button id="resetProfile" type="button">Reset</button>
+                </div>
+            </form>
+        </section>
+
+    <!-- Projects are managed from the profile editor above. -->
+
+    <!-- Removed Skills and contact call-to-action from homepage -->
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>

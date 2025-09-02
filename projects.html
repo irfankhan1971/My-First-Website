@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Projects — My First Website</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <nav class="nav">
+        <a href="index.html">Home</a>
+        <span> | </span>
+        <a href="introduce.html">Introduce</a>
+        <span> | </span>
+        <a href="projects.html">Projects</a>
+        <span> | </span>
+        <a href="skills.html">Skills</a>
+        <button id="themeToggle" class="theme-toggle" aria-pressed="false" aria-label="Toggle dark mode">🌙</button>
+    </nav>
+
+    <main class="card">
+        <h2>Projects</h2>
+        <p>Manage your projects below. Projects are saved to the profile and persist in localStorage.</p>
+
+        <section id="projectsEditor">
+            <div id="projectsContainer"></div>
+            <div class="form-actions">
+                <button id="addProject" type="button">Add project</button>
+                <button id="saveProjects" type="button">Save projects</button>
+            </div>
+        </section>
+
+        <section id="projectsPreview" class="preview">
+            <h3>Preview</h3>
+            <div id="projectsPreviewList"></div>
+        </section>
+    </main>
+
+    <script src="script.js"></script>
+    <script>
+    // small wiring in case script.js functions need to run
+    document.addEventListener('DOMContentLoaded', function(){
+        if (typeof loadProfile === 'function') loadProfile();
+        if (typeof renderProjectBoxes === 'function') {
+            const data = JSON.parse(localStorage.getItem('profile_data')||'{}');
+            renderProjectBoxes((data.projects||[]));
+        }
+        const addBtn = document.getElementById('addProject');
+        if (addBtn) addBtn.addEventListener('click', function(){
+            if (typeof createProjectCard === 'function') createProjectCard({ title: 'New Project', description: '' });
+        });
+        const saveBtn = document.getElementById('saveProjects');
+        if (saveBtn) saveBtn.addEventListener('click', function(){ if (typeof saveProfile === 'function') saveProfile(); });
+    });
+    </script>
+</body>
+</html>
