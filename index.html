@@ -10,8 +10,6 @@
     <nav class="nav">
         <a href="index.html">Home</a>
         <span> | </span>
-        <a href="introduce.html">Introduce</a>
-        <span> | </span>
         <a href="projects.html">Projects</a>
         <span> | </span>
         <a href="skills.html">Skills</a>
@@ -23,12 +21,19 @@
             <div class="profile-preview" id="profilePreview">
                 <h1 id="heroName">Your name will appear here</h1>
                 <p id="heroLead" class="lead">Occupation, years of experience and projects summary will appear here.</p>
+                <p id="heroContact" class="lead" style="margin-top:0.4rem;color:var(--text)"><span id="heroEmail">email@example.com</span> · <span id="heroPhone">+1 555-555-5555</span></p>
             </div>
 
             <form id="profileForm" class="profile-form">
                 <h3>Edit profile</h3>
                 <label for="profileName">Name</label>
                 <input id="profileName" type="text" placeholder="Your name">
+
+                <label for="profileEmail">Email</label>
+                <input id="profileEmail" type="email" placeholder="you@example.com">
+
+                <label for="profilePhone">Phone</label>
+                <input id="profilePhone" type="tel" placeholder="+1 555-555-5555">
 
                 <label for="profileOccupation">Occupation</label>
                 <input id="profileOccupation" type="text" placeholder="e.g. Frontend Engineer">
@@ -39,7 +44,11 @@
                 <label for="profileProjectsCount">Number of projects worked</label>
                 <input id="profileProjectsCount" type="number" min="0" placeholder="e.g. 12">
 
-                <!-- Projects and Skills removed from the homepage editor per request -->
+                <p style="margin-top:0.75rem">Manage your detailed Projects and Skills from the dedicated pages:</p>
+                <div style="display:flex;gap:0.5rem;align-items:center;margin-top:0.25rem">
+                    <a href="projects.html"><button type="button">Open Projects</button></a>
+                    <a href="skills.html"><button type="button">Open Skills</button></a>
+                </div>
 
                 <div class="form-actions">
                     <button id="saveProfile" type="button">Save profile</button>

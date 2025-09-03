@@ -31,6 +31,11 @@ if (themeToggle) {
 }
 initTheme();
 
+// Utility: escape HTML for safe insertion
+function escapeHtml(s) {
+    return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
 // Intro form handling
 const introForm = document.getElementById('introForm');
 if (introForm) {
@@ -108,16 +113,15 @@ if (introForm) {
         setTimeout(() => conf.classList.add('hidden'), 4000);
     }
 
-    function escapeHtml(s) {
-        return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    }
-
     renderMessages();
+}
 
     // Profile save/load
     const saveProfileBtn = document.getElementById('saveProfile');
     const resetProfileBtn = document.getElementById('resetProfile');
     const profileName = document.getElementById('profileName');
+    const profileEmail = document.getElementById('profileEmail');
+    const profilePhone = document.getElementById('profilePhone');
     const profileOccupation = document.getElementById('profileOccupation');
     const profileExperience = document.getElementById('profileExperience');
     const profileProjectsCount = document.getElementById('profileProjectsCount');
@@ -129,14 +133,21 @@ if (introForm) {
             if (!raw) return;
             const p = JSON.parse(raw);
             if (profileName) profileName.value = p.name || '';
+            if (profileEmail) profileEmail.value = p.email || '';
+            if (profilePhone) profilePhone.value = p.phone || '';
             if (profileOccupation) profileOccupation.value = p.occupation || '';
             if (profileExperience) profileExperience.value = p.experience || '';
             if (profileProjectsCount) profileProjectsCount.value = p.projectsCount || '';
             if (profileProjectsDetails) profileProjectsDetails.value = p.projectsDetails || '';
             // load projects if present
             if (p.projects && Array.isArray(p.projects)) renderProjectBoxes(p.projects);
-            // load skills
-            if (p.skills && Array.isArray(p.skills)) setSelectedSkills(p.skills);
+            // load skills: populate visual skill cards and legacy select if present
+            if (p.skills && Array.isArray(p.skills)) {
+                // render the card-style skill boxes on the Home editor
+                if (typeof renderSkillCards === 'function') renderSkillCards(p.skills);
+                // keep backward-compatible behavior for any selects
+                setSelectedSkills(p.skills);
+            }
             applyProfileToPage(p);
         } catch (err) {
             console.error('Failed to load profile', err);
@@ -146,8 +157,12 @@ if (introForm) {
     function applyProfileToPage(p) {
     const heroName = document.getElementById('heroName');
     const heroLead = document.getElementById('heroLead');
+    const heroEmail = document.getElementById('heroEmail');
+    const heroPhone = document.getElementById('heroPhone');
     if (heroName) heroName.textContent = p.name ? p.name : 'Your name will appear here';
     if (heroLead) heroLead.textContent = (p.occupation || '') ? `${p.occupation} — ${p.experience || '0'} yrs` : 'Occupation, years of experience and projects summary will appear here.';
+    if (heroEmail) heroEmail.textContent = p.email || 'email@example.com';
+    if (heroPhone) heroPhone.textContent = p.phone || '+1 555-555-5555';
         // update project list if provided
         const projectsSection = document.querySelector('section.card:nth-of-type(2) ul');
         if (projectsSection && p.projectsDetails) {
@@ -159,6 +174,8 @@ if (introForm) {
     function saveProfile() {
         const p = {
             name: profileName ? profileName.value.trim() : '',
+            email: profileEmail ? profileEmail.value.trim() : '',
+            phone: profilePhone ? profilePhone.value.trim() : '',
             occupation: profileOccupation ? profileOccupation.value.trim() : '',
             experience: profileExperience ? profileExperience.value.trim() : '',
             projectsCount: profileProjectsCount ? profileProjectsCount.value.trim() : '',
@@ -363,4 +380,3 @@ if (introForm) {
     });
 
     loadProfile();
-}
